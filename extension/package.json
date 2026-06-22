@@ -1,0 +1,24 @@
+{
+  "name": "recon-md-extension",
+  "version": "1.0.0",
+  "description": "",
+  "main": "background.js",
+  "scripts": {
+    "build": "esbuild src/popup.tsx --bundle --jsx=automatic --format=iife --target=chrome110 --outfile=popup.js",
+    "watch": "esbuild src/popup.tsx --bundle --jsx=automatic --format=iife --target=chrome110 --outfile=popup.js --watch"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}

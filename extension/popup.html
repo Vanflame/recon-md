@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><style>
+  :root{
+    --bg:#F5F7FA;--card:#FFFFFF;--raised:#ECEFF4;--line:rgb(17 24 39 / .08);
+    --ink:#111827;--ink-2:#4B5565;--ink-3:#646D80;--acc:#1976D2;
+    --crit:#D92D3B;--high:#D97706;--med:#A16207;--low:#1976D2;--info:#646D80;--ok:#15803D;
+    --ease:cubic-bezier(0.22,1,0.36,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 "Segoe UI",system-ui,sans-serif}
+  .mono{font-family:"Cascadia Code",Consolas,monospace;font-size:11px}
+  button{font:inherit;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;height:32px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background-color 140ms var(--ease),border-color 140ms var(--ease)}
+  button:hover{border-color:var(--acc)}
+  button:active{background:var(--raised)}
+  button:focus-visible{outline:none;border-color:var(--acc)}
+  button:disabled{opacity:.45;cursor:default}
+  button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+  button.stop{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+  button svg{color:var(--ink-3)}
+  button.mini-item{width:100%;justify-content:flex-start;border:none;border-radius:6px;height:30px;font-size:12px;padding:0 10px}
+  button.mini-item:hover{background:var(--raised);border:none}
+  button.primary svg,button.stop svg{color:#fff}
+  ::-webkit-scrollbar{width:8px}
+  ::-webkit-scrollbar-thumb{background:#D4D9E0;border-radius:4px}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style></head>
+<body>
+  <div id="root"></div>
+  <script src="popup.js"></script>
+</body>
+</html>
