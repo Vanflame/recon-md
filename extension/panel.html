@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<header>
+  <button id="btnStart" class="primary">Start capture</button>
+  <button id="btnClear">Clear</button>
+  <input id="filter" placeholder="filter url / method / status">
+  <select id="typeFilter">
+    <option value="">all types</option>
+    <option>Document</option><option>XHR</option><option>Fetch</option>
+    <option>Script</option><option>Stylesheet</option><option>Image</option>
+    <option>Font</option><option>Media</option><option>Other</option>
+  </select>
+  <span class="spacer"></span>
+  <button id="btnFindings">Findings</button>
+  <button id="btnExport" class="primary">Export RECON.md</button>
+</header>
+<div id="status">attach the debugger to start capturing</div>
+<main>
+  <table id="reqTable">
+    <thead><tr><th class="m">Method</th><th>URL</th><th class="t">Type</th><th class="s">Status</th></tr></thead>
+    <tbody id="reqBody"></tbody>
+  </table>
+</main>
+<div id="drawer" class="hidden">
+  <div class="dhead">
+    <span id="dTitle"></span>
+    <button id="dCopy">copy as curl</button>
+    <button id="dClose">✕</button>
+  </div>
+  <div class="dtabs">
+    <button data-tab="headers" class="on">Headers</button>
+    <button data-tab="payload">Payload</button>
+    <button data-tab="response">Response</button>
+  </div>
+  <pre id="dContent"></pre>
+</div>
+<div id="modal" class="hidden">
+  <div class="mbox">
+    <div class="dhead"><span>Findings</span><button id="mClose">✕</button></div>
+    <div id="fList"></div>
+  </div>
+</div>
+<script src="panel.js"></script>
+</body>
+</html>
