@@ -15,7 +15,7 @@ recreation spec — palette, type, motion, scroll scenes).
 
 </div>
 
-![Dashboard overview](docs/images/dash-overview.webp)
+<a href="https://recon.vanflame.dev/dashboard"><img src="docs/images/dashboard-app.webp" alt="Recon MD dashboard — live session" width="720"></a>
 
 ## What it captures
 
