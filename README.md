@@ -15,7 +15,9 @@ recreation spec — palette, type, motion, scroll scenes).
 
 </div>
 
-<a href="https://recon.vanflame.dev"><img src="docs/images/overview-card.webp" alt="Recon MD overview page: See what a site is actually doing" width="720"></a>
+<p align="center">
+  <a href="https://recon.vanflame.dev"><img src="docs/images/overview-card.webp" alt="Recon MD overview page: See what a site is actually doing" width="720"></a>
+</p>
 
 ## What it captures
 
