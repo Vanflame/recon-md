@@ -21,7 +21,7 @@ recreation spec — palette, type, motion, scroll scenes).
 
 | Surface | What you get |
 | --- | --- |
-| **Traffic** | Every request with headers, bodies, timings — filtered, searchable, exportable |
+| **Traffic** | Every request with headers, bodies and start times — filtered, searchable, exportable |
 | **Security audit** | CSP/HSTS/CORS gaps, leaked secrets, JWT issues, weak headers — scored 0–100 |
 | **Design system** | Palette, typography, radii, shadows, motion, CSS variables — all measured, not guessed |
 | **Pixel coverage** | True color share decoded from scroll-frame pixels (text, gradients, canvas included) |
@@ -29,7 +29,34 @@ recreation spec — palette, type, motion, scroll scenes).
 | **Motion** | `@keyframes` bodies *and* WAAPI/JS-driven animations via `document.getAnimations()` |
 | **Exports** | RECON.md, DESIGN.md, full-page screenshot, faithful image-PDF |
 
-![Shot preview with scroll frames](docs/images/shot.webp)
+## Screenshots
+
+Every image below is a real capture of [vanflame.github.io](https://vanflame.github.io) made with the extension — nothing mocked up.
+
+<table>
+  <tr>
+    <td width="50%"><a href="docs/images/01-overview.webp"><img src="docs/images/01-overview.webp" alt="Overview tab: security score, request, host and finding counts, top findings"></a><br><sub><b>Overview</b> — security score, counts and the top findings</sub></td>
+    <td width="50%"><a href="docs/images/02-audit.webp"><img src="docs/images/02-audit.webp" alt="Audit tab: ranked findings with a suggested fix for each"></a><br><sub><b>Audit</b> — ranked findings, each with a fix</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="docs/images/03-network.webp"><img src="docs/images/03-network.webp" alt="Network tab: every captured request with method, path, host, type and status"></a><br><sub><b>Network</b> — every request, filterable by URL, method or status</sub></td>
+    <td width="50%"><a href="docs/images/06-shot-design.webp"><img src="docs/images/06-shot-design.webp" alt="Shot page design sidebar: color coverage donut and measured palette"></a><br><sub><b>Design</b> — pixel color coverage and the measured palette</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="docs/images/04-shot-screenshot.webp"><img src="docs/images/04-shot-screenshot.webp" alt="Shot page: full-page screenshot with the page structure sidebar"></a><br><sub><b>Shot</b> — full-page screenshot and page structure</sub></td>
+    <td width="50%"><a href="docs/images/05-shot-frames.webp"><img src="docs/images/05-shot-frames.webp" alt="Shot page frames tab: a frame at each scroll position"></a><br><sub><b>Frames</b> — a viewport frame at every scroll position</sub></td>
+  </tr>
+</table>
+
+### Scroll frames
+
+Twelve viewport frames down the page document how sections change as you scroll. Six of them:
+
+<img src="docs/images/07-scroll-frames.webp" alt="Six scroll frames of vanflame.github.io at scrollY 0, 1728, 3456, 5184, 6912 and 8640" width="720">
+
+### Popup
+
+<img src="docs/images/popup.webp" alt="Recon MD popup: score, findings and recent requests while capturing" width="300">
 
 ## Why open source
 
@@ -45,8 +72,6 @@ dashboard you configured (`recon_dashboard` in `manifest.json`).
 3. `chrome://extensions` → **Developer mode** → **Load unpacked** → pick the folder
 
 Full guide: https://recon.vanflame.dev/install
-
-![Popup](docs/images/popup.webp)
 
 ## Build from source
 
