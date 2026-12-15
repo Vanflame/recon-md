@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Recon MD — Reverse-Engineering Auditor",
-  "version": "0.7.7",
+  "version": "1.0.0",
   "description": "Capture HTTP traffic, audit security posture, and export an agent-ready RECON.md brief.",
   "recon_dashboard": "https://recon.vanflame.dev",
-  "permissions": ["debugger", "storage", "downloads", "tabs", "activeTab"],
+  "permissions": ["debugger", "storage", "unlimitedStorage", "downloads", "tabs", "activeTab"],
   "host_permissions": ["<all_urls>"],
   "background": { "service_worker": "background.js" },
   "devtools_page": "devtools.html",

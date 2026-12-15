@@ -23964,22 +23964,24 @@
         const [recent, setRecent] = (0, import_react.useState)([]);
         const [busy, setBusy] = (0, import_react.useState)(false);
         const [done, setDone] = (0, import_react.useState)(false);
+        const [loading, setLoading] = (0, import_react.useState)(true);
         const [shotBusy, setShotBusy] = (0, import_react.useState)(false);
         const [shotDone, setShotDone] = (0, import_react.useState)(false);
         const refresh = (0, import_react.useCallback)(async (tid = tabId) => {
           if (tid == null) return;
           const s = await send("popup-state", tid);
-          if (s?.ok) setState({ attached: s.attached, count: s.count, findings: s.findings });
+          if (s?.ok) setState({ attached: s.attached, count: s.count, findings: s.findings, hasDesign: s.hasDesign });
           const r = await send("popup-recent", tid);
           if (r?.ok) setRecent(r.recent);
+          setLoading(false);
         }, [tabId]);
         (0, import_react.useEffect)(() => {
-          chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
-            if (tab?.id != null) {
-              setTabId(tab.id);
-              setHost(hostOf(tab.url || ""));
-              refresh(tab.id);
-            }
+          chrome.tabs.query({ active: true, currentWindow: true }).then(async ([tab]) => {
+            if (tab?.id == null) return;
+            setTabId(tab.id);
+            setHost(hostOf(tab.url || ""));
+            if (/^https?:\/\//.test(tab.url || "")) await send("popup-start", tab.id);
+            refresh(tab.id);
           });
         }, []);
         (0, import_react.useEffect)(() => {
@@ -23991,9 +23993,12 @@
         const score = Math.max(0, 100 - findings.reduce((a, f) => a + (sevWeight[f.sev] || 0), 0));
         const scoreColor = score >= 90 ? "var(--ok)" : score >= 60 ? "var(--high)" : "var(--crit)";
         const counts = SEV.map((s) => [s, findings.filter((f) => f.sev === s).length]).filter(([, n]) => n > 0);
+        const [err, setErr] = (0, import_react.useState)("");
         const toggle = async () => {
           setBusy(true);
-          await send(on ? "popup-stop" : "popup-start", tabId);
+          setErr("");
+          const res = await send(on ? "popup-stop" : "popup-start", tabId);
+          if (res && !res.ok && res.error) setErr(res.error);
           await refresh();
           setBusy(false);
         };
@@ -24049,11 +24054,11 @@
                 /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "mono", style: { color: "var(--ink-3)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: host || "No active tab" }),
                 /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { style: { display: "flex", gap: 20, margin: "6px 0 8px" }, children: [
                   /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "mono", style: { fontSize: 18, fontWeight: 600 }, children: state?.count ?? 0 }),
+                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "mono", style: { fontSize: 18, fontWeight: 600 }, children: loading ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "sk", style: { width: 28 } }) : state?.count ?? 0 }),
                     /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { style: { fontSize: 12, color: "var(--ink-3)" }, children: "Requests" })
                   ] }),
                   /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "mono", style: { fontSize: 18, fontWeight: 600 }, children: findings.length }),
+                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "mono", style: { fontSize: 18, fontWeight: 600 }, children: loading ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "sk", style: { width: 28 } }) : findings.length }),
                     /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { style: { fontSize: 12, color: "var(--ink-3)" }, children: "Findings" })
                   ] })
                 ] }),
@@ -24069,10 +24074,11 @@
               /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(IconRecord, {}),
               on ? "Stop capture" : "Start capture"
             ] }),
+            err && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { style: { fontSize: 12, color: "var(--crit)", marginTop: -8 }, children: err }),
             /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { children: [
               /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { style: { fontSize: 12, color: "var(--ink-3)", marginBottom: 6 }, children: "Top findings" }),
               /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { style: { background: "var(--card)", border: "1px solid var(--line)", borderRadius: 12, overflow: "hidden" }, children: [
-                findings.slice(0, 4).map((f, i) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { title: `${f.detail} ${f.where}`, style: { display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", borderTop: i ? "1px solid var(--line)" : "none" }, children: [
+                loading ? [0, 1, 2].map((i) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { style: { padding: "9px 12px", borderTop: i ? "1px solid var(--line)" : "none" }, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "sk", style: { width: `${60 + i * 10}%` } }) }, i)) : findings.slice(0, 4).map((f, i) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { title: `${f.detail} ${f.where}`, style: { display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", borderTop: i ? "1px solid var(--line)" : "none" }, children: [
                   /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("i", { style: { width: 8, height: 8, borderRadius: 2, background: sevColor[f.sev], flexShrink: 0 } }),
                   /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { style: { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: f.title }),
                   /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "mono", style: { color: "var(--ink-3)" }, children: f.sev })
@@ -24110,7 +24116,7 @@
                       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(IconDownload, {}),
                       "RECON.md"
                     ] }),
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("button", { className: "mini-item", onClick: designMd, disabled: tabId == null, children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("button", { className: "mini-item", onClick: designMd, disabled: !state?.hasDesign, title: state?.hasDesign ? "" : "Take a Shot first", children: [
                       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(IconList, {}),
                       "DESIGN.md"
                     ] })

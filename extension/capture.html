@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Recon MD — Capture</title><style>
+:root{--bg:#F5F7FA;--card:#fff;--raised:#ECEFF4;--line:rgb(17 24 39/.08);--ink:#111827;--ink-2:#4B5565;--ink-3:#646D80;--acc:#1976D2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 "Segoe UI",system-ui,sans-serif}
+.topbar{height:64px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:0 24px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.brand-sub{color:var(--acc)}
+.url{font-family:"Cascadia Code",Consolas,monospace;font-size:11px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+.actions{display:flex;gap:8px;justify-content:flex-end}
+button{font:inherit;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;height:32px;padding:0 14px;display:inline-flex;align-items:center;gap:6px}
+button:hover{filter:brightness(.97)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.tabs{display:flex;gap:4px;justify-content:center;padding:16px 24px 0}
+.tab{height:32px;padding:0 16px;border-radius:8px 8px 0 0;border:1px solid transparent;border-bottom:none;color:var(--ink-3)}
+.tab.on{background:var(--card);border-color:var(--line);color:var(--ink);font-weight:600}
+.tab:disabled{opacity:.4;cursor:default}
+main{max-width:1240px;margin:0 auto;padding:0 24px 48px}
+.frame{background:var(--card);border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:16px;overflow:auto}
+img{width:100%;display:block;border-radius:6px;cursor:zoom-in}
+.frame.zoom img{width:auto;max-width:none;cursor:zoom-out}
+iframe{width:100%;height:82vh;border:none;border-radius:6px;background:#fff}
+.err{max-width:420px;margin:15vh auto;text-align:center;color:var(--ink-3)}
+</style></head><body>
+<header class="topbar">
+  <div class="brand">Recon <span class="brand-sub">MD</span></div>
+  <div class="url" id="u"></div>
+  <div class="actions"><button id="dl">Download JPEG</button><button id="dlpdf" class="primary" style="display:none">Download PDF</button></div>
+</header>
+<div class="tabs" id="tabs"><button class="tab on" data-t="png">Screenshot</button><button class="tab" data-t="pdf" id="tabpdf" style="display:none">PDF</button></div>
+<main><div class="frame" id="m"><div class="err">Loading…</div></div></main>
+<script src="capture.js"></script></body></html>

@@ -4,7 +4,7 @@ import { IconCamera, IconDownload, IconExternal, IconList, IconRecord, IconTrash
 
 interface Finding { sev: string; title: string; detail: string; where: string; }
 interface Recent { method: string; url: string; }
-interface PopupState { attached: boolean; count: number; findings: Finding[] }
+interface PopupState { attached: boolean; count: number; findings: Finding[]; hasDesign: boolean }
 
 const SEV = ["critical", "high", "medium", "low", "info"];
 const sevColor: Record<string, string> = { critical: "var(--crit)", high: "var(--high)", medium: "var(--med)", low: "var(--low)", info: "var(--info)" };
@@ -26,20 +26,26 @@ function App() {
   const [recent, setRecent] = useState<Recent[]>([]);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [loading, setLoading] = useState(true); // until first popup-state resolves
   const [shotBusy, setShotBusy] = useState(false);
   const [shotDone, setShotDone] = useState(false);
 
   const refresh = useCallback(async (tid: number | null = tabId) => {
     if (tid == null) return;
     const s = await send<{ ok: boolean } & PopupState>("popup-state", tid);
-    if (s?.ok) setState({ attached: s.attached, count: s.count, findings: s.findings });
+    if (s?.ok) setState({ attached: s.attached, count: s.count, findings: s.findings, hasDesign: s.hasDesign });
     const r = await send<{ ok: boolean; recent: Recent[] }>("popup-recent", tid);
     if (r?.ok) setRecent(r.recent);
+    setLoading(false);
   }, [tabId]);
 
   useEffect(() => {
-    chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
-      if (tab?.id != null) { setTabId(tab.id); setHost(hostOf(tab.url || "")); refresh(tab.id); }
+    chrome.tabs.query({ active: true, currentWindow: true }).then(async ([tab]) => {
+      if (tab?.id == null) return;
+      setTabId(tab.id); setHost(hostOf(tab.url || ""));
+      // auto-start capture the moment the popup opens on a real site
+      if (/^https?:\/\//.test(tab.url || "")) await send("popup-start", tab.id);
+      refresh(tab.id);
     });
   }, []);
   useEffect(() => { const t = setInterval(() => refresh(), 2000); return () => clearInterval(t); }, [refresh]);
@@ -50,7 +56,13 @@ function App() {
   const scoreColor = score >= 90 ? "var(--ok)" : score >= 60 ? "var(--high)" : "var(--crit)";
   const counts = SEV.map(s => [s, findings.filter(f => f.sev === s).length] as const).filter(([, n]) => n > 0);
 
-  const toggle = async () => { setBusy(true); await send(on ? "popup-stop" : "popup-start", tabId); await refresh(); setBusy(false); };
+  const [err, setErr] = useState("");
+  const toggle = async () => {
+    setBusy(true); setErr("");
+    const res = await send<{ ok: boolean; error?: string }>(on ? "popup-stop" : "popup-start", tabId);
+    if (res && !res.ok && res.error) setErr(res.error);
+    await refresh(); setBusy(false);
+  };
   const clear = async () => { await send("popup-clear", tabId); refresh(); };
   const shot = async () => {
     setShotBusy(true);
@@ -94,8 +106,8 @@ function App() {
           <div style={{ minWidth: 0, flex: 1 }}>
             <div className="mono" style={{ color: "var(--ink-3)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{host || "No active tab"}</div>
             <div style={{ display: "flex", gap: 20, margin: "6px 0 8px" }}>
-              <div><div className="mono" style={{ fontSize: 18, fontWeight: 600 }}>{state?.count ?? 0}</div><div style={{ fontSize: 12, color: "var(--ink-3)" }}>Requests</div></div>
-              <div><div className="mono" style={{ fontSize: 18, fontWeight: 600 }}>{findings.length}</div><div style={{ fontSize: 12, color: "var(--ink-3)" }}>Findings</div></div>
+              <div><div className="mono" style={{ fontSize: 18, fontWeight: 600 }}>{loading ? <span className="sk" style={{ width: 28 }} /> : (state?.count ?? 0)}</div><div style={{ fontSize: 12, color: "var(--ink-3)" }}>Requests</div></div>
+              <div><div className="mono" style={{ fontSize: 18, fontWeight: 600 }}>{loading ? <span className="sk" style={{ width: 28 }} /> : findings.length}</div><div style={{ fontSize: 12, color: "var(--ink-3)" }}>Findings</div></div>
             </div>
             <div className="mono" style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
               {counts.length
@@ -109,12 +121,15 @@ function App() {
         <button className={on ? "stop" : "primary"} style={{ height: 40, fontSize: 14 }} onClick={toggle} disabled={busy || tabId == null}>
           <IconRecord />{on ? "Stop capture" : "Start capture"}
         </button>
+        {err && <div style={{ fontSize: 12, color: "var(--crit)", marginTop: -8 }}>{err}</div>}
 
         {/* findings */}
         <section>
           <div style={{ fontSize: 12, color: "var(--ink-3)", marginBottom: 6 }}>Top findings</div>
           <div style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 12, overflow: "hidden" }}>
-            {findings.slice(0, 4).map((f, i) => (
+            {loading
+              ? [0, 1, 2].map(i => <div key={i} style={{ padding: "9px 12px", borderTop: i ? "1px solid var(--line)" : "none" }}><span className="sk" style={{ width: `${60 + i * 10}%` }} /></div>)
+              : findings.slice(0, 4).map((f, i) => (
               <div key={i} title={`${f.detail} ${f.where}`} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", borderTop: i ? "1px solid var(--line)" : "none" }}>
                 <i style={{ width: 8, height: 8, borderRadius: 2, background: sevColor[f.sev], flexShrink: 0 }} />
                 <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.title}</span>
@@ -151,7 +166,7 @@ function App() {
               {exOpen && (
                 <div style={{ position: "absolute", bottom: 38, left: 0, width: 180, background: "var(--card)", border: "1px solid var(--line)", borderRadius: 10, boxShadow: "0 8px 24px rgb(17 24 39 / .14)", padding: 4, zIndex: 30 }}>
                   <button className="mini-item" onClick={exportMd} disabled={!state?.count}><IconDownload />RECON.md</button>
-                  <button className="mini-item" onClick={designMd} disabled={tabId == null}><IconList />DESIGN.md</button>
+                  <button className="mini-item" onClick={designMd} disabled={!state?.hasDesign} title={state?.hasDesign ? "" : "Take a Shot first"}><IconList />DESIGN.md</button>
                 </div>
               )}
             </div>
